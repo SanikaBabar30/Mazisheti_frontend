@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  FaLeaf, FaWater, FaSun, FaRegCalendarAlt, FaMountain, FaPlus, FaMinus, FaSnowflake
+  FaLeaf, FaWater, FaSun, FaRegCalendarAlt, FaSnowflake
 } from 'react-icons/fa';
 import axios from 'axios';
 
@@ -11,10 +11,6 @@ const CropDetails = () => {
 
   const [crop, setCrop] = useState(null);
   const [seedTypes, setSeedTypes] = useState([]);
-  const [landSize, setLandSize] = useState(1);
-  const [seedRequirementKg, setSeedRequirementKg] = useState(null);
-
-  const SEED_KG_PER_ACRE = 50; // Fixed 50 kg seed per acre
 
   const getAuthToken = () => localStorage.getItem('token');
   const farmerId = localStorage.getItem('farmerId'); // ✅ Get farmerId from localStorage
@@ -50,11 +46,6 @@ const CropDetails = () => {
     };
     if (id) fetchSeedTypes();
   }, [id]);
-
-  // Calculate seed requirement in kg based on land size
-  useEffect(() => {
-    setSeedRequirementKg(landSize * SEED_KG_PER_ACRE);
-  }, [landSize]);
 
   if (!crop) return <div className="text-center mt-20 text-lg">Loading crop details...</div>;
 
@@ -115,67 +106,20 @@ const CropDetails = () => {
         )}
       </div>
 
-      {/* Land Size Selector */}
-      <div className="text-center mb-10">
-        <label className="text-lg font-semibold text-gray-700">Land Size (in acres):</label>
-        <div className="inline-flex items-center mt-4 space-x-4 justify-center">
-          <button
-            onClick={() => setLandSize(prev => Math.max(1, prev - 1))}
-            className="p-2 bg-gray-200 hover:bg-gray-300 rounded-full"
-            aria-label="Decrease land size"
-          >
-            <FaMinus />
-          </button>
-
-          <div className="flex items-center space-x-2">
-            <FaMountain className="text-2xl text-emerald-600" />
-            <input
-              type="number"
-              min="1"
-              value={landSize}
-              onChange={(e) => setLandSize(Math.max(1, Number(e.target.value)))}
-              className="border-2 border-gray-300 p-2 rounded-md w-24 text-center"
-              aria-label="Land size in acres"
-            />
-          </div>
-
-          <button
-            onClick={() => setLandSize(prev => prev + 1)}
-            className="p-2 bg-gray-200 hover:bg-gray-300 rounded-full"
-            aria-label="Increase land size"
-          >
-            <FaPlus />
-          </button>
-        </div>
-      </div>
-
-      {/* Seed Requirement Display */}
-      {seedRequirementKg !== null && (
-        <div className="bg-blue-100 border-l-4 border-blue-500 p-4 rounded-md text-center mb-8">
-          <p className="text-blue-800 font-medium">
-            🌱 You will need approximately <strong>{seedRequirementKg.toFixed(2)}</strong> kilograms of seeds
-            for <strong>{landSize}</strong> acre(s).
-          </p>
-        </div>
-      )}
-
       {/* Navigation Buttons */}
-      <div className="text-center">
+      <div className="text-center mt-8">
         <button
           onClick={() =>
-            navigate(`/schedule/${crop.id}`, {
+            navigate(`/seed-calculator`, {
               state: {
+                cropId: crop.id,
                 cropName: crop.name,
-                seedType: seedTypes[0]?.name || '',
-                quantity: seedRequirementKg,
-                landSize: landSize,
-                farmerId: farmerId, // ✅ added farmerId here
-              }
+              },
             })
           }
-          className="bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-6 rounded-full font-medium text-lg shadow-md transition"
+          className="bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-full font-medium text-lg shadow-md transition"
         >
-          📅 Proceed to Schedule
+          🌱 Open Seed Calculator
         </button>
 
         <button

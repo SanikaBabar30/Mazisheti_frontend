@@ -1,20 +1,51 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ====== Marquee Animation ====== */
 @keyframes marquee {
-    0% {
-      transform: translateX(100%);
-    }
-    100% {
-      transform: translateX(-100%);
-    }
+  0% {
+    transform: translateX(100%);
   }
-  
-  .animate-marquee {
-    display: inline-block;
-    white-space: nowrap;
-    animation: marquee 15s linear infinite;
+  100% {
+    transform: translateX(-100%);
   }
-  
+}
+
+.animate-marquee {
+  display: inline-block;
+  animation: marquee 20s linear infinite;
+}
+
+/* ====== Google Translate Fix ====== */
+/* Hide the big top Google toolbar */
+.goog-te-banner-frame.skiptranslate,
+.goog-logo-link,
+.goog-te-gadget span {
+  display: none !important;
+}
+
+/* Prevent page from shifting */
+body {
+  top: 0 !important;
+}
+
+/* Inline translate dropdown inside header */
+#google_translate_inline,
+#google_translate_inline_mobile {
+  display: inline-block;
+}
+
+.goog-te-gadget {
+  font-size: 0 !important; /* hide extra "Powered by Google" text */
+}
+
+.goog-te-combo {
+  background: white;
+  color: black;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 14px;
+  border: 1px solid #d1d5db; /* Tailwind gray-300 */
+  outline: none;
+}

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 
-// Import Pages
 import Home from "./Pages/Home";
 import Login from "./Pages/Login";
-import Register from "./Pages/Register";
+import Register from "./Pages/FarmerRegister";
+import AdminPage from "./Pages/AdminPage";
+import ProductTypeManager from "./Pages/Admin/ProductTypeManager";
 
-// Import Crops Pages
 import CropOverview from "./Pages/Crop/Crops";
 import CompleteProfile from "./Pages/Crop/CompleteProfile";
 import CropSelection from "./Pages/Crop/CropSelection";
@@ -14,53 +14,63 @@ import Schedule from "./Pages/Crop/Schedule";
 import CropDetails from "./Pages/Crop/CropDetails";
 import SavedSchedules from "./Pages/Crop/SavedSchedules";
 import SellMarkets from "./Pages/Crop/SellMarkets";
-
-// Import the new CropMedicines page
 import CropMedicines from "./Pages/Crop/CropMedicines";
+import SeedCalculator from "./Pages/Crop/SeedCalculator";
 
-// Import Navbar Components
-import Navbar from "./Components/Header";
+
 import AdminNavbar from "./Components/AdminNavbar";
-import Footer from "./Components/Footer";
-
-// Import Admin Pages
 import AdminDashboard from "./Pages/Admin/AdminDashboard";
 import Approval from "./Pages/Admin/Approval";
 import ManageCrop from "./Pages/Admin/ManageCrop";
 
-// Import ProtectedRoute
 import ProtectedRoute from "./Components/ProtectedRoute";
-
-// Import LanguageSelector
 import LanguageSelector from "./Components/LanguageSelector";
+
+import GuestLayout from "./Layout/GuestLayout";
+import FarmerLayout from "./Layout/FarmerLayout";
+import RoleBasedLayout from "./Layout/RoleBasedLayout";
+import VendorLayout from "./Layout/VendorLayout";
+import BuyerLayout from "./Layout/BuyerLayout";
+
+import VendorRegister from "./Pages/VendorRegister";
+import MyProducts from "./Pages/Vendor/MyProducts";
+import VendorInfo from "./Pages/Vendor/VendorInfo";
+import VendorDashboard from "./Pages/Vendor/VendorDashboard";
+import AddProductPage from "./Pages/Vendor/AddProductPage";
+import AddProductForm from "./Pages/Vendor/AddProductForm";
+
+import BuyerRegister from "./Pages/BuyerRegister";
+import BuyerDashboard from "./Pages/Buyer/BuyerDashboard";
+
+import AboutUs from "./Pages/AboutUs";
 
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState(null);
+  const [role, setRole] = useState(null);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    setUser(null);
+    localStorage.clear();
+    setRole(null);
     navigate("/login");
   };
 
   useEffect(() => {
-    const storedUser = JSON.parse(localStorage.getItem("user"));
-    setUser(storedUser);
+    const storedRole = localStorage.getItem("role");
+    setRole(storedRole?.toUpperCase());
   }, []);
 
   const isAdminRoute = location.pathname.startsWith("/admin");
+  const isAdminLoginPage = location.pathname === "/admin-login";
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {isAdminRoute ? (
+    <div className="min-h-screen bg-gray-50 flex flex-col w-full">
+      {/* ✅ Show admin navbar only when logged in as ADMIN */}
+      {!isAdminLoginPage && isAdminRoute && role === "ADMIN" && (
         <AdminNavbar onLogout={handleLogout} />
-      ) : (
-        <Navbar onLogout={handleLogout} />
       )}
 
-      {/* Language Selector */}
+      {/* ✅ Global Language Selector */}
       <LanguageSelector />
 
       <div
@@ -68,107 +78,113 @@ function App() {
           isAdminRoute ? "ml-64 p-6" : "p-6"
         } flex-1 bg-white shadow-md rounded-lg`}
       >
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+        <div className="flex-1 bg-white w-full min-h-screen">
+          <Routes>
+            {/* Home route with role-based layout */}
+            <Route element={<RoleBasedLayout />}>
+              <Route path="/" element={<Home />} />
+            </Route>
 
-          {/* Crop Routes */}
-          <Route
-            path="/crop"
-            element={
-              <ProtectedRoute allowedRoles={["FARMER"]}>
-                <CropOverview />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/crop/complete-profile"
-            element={
-              <ProtectedRoute allowedRoles={["FARMER"]}>
-                <CompleteProfile />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/crop/selection"
-            element={
-              <ProtectedRoute allowedRoles={["FARMER"]}>
-                <CropSelection />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/crop/medicines"
-            element={
-              <ProtectedRoute allowedRoles={["FARMER"]}>
-                <CropMedicines />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/crop/:id"
-            element={
-              <ProtectedRoute allowedRoles={["FARMER"]}>
-                <CropDetails />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/schedule/:id"
-            element={
-              <ProtectedRoute allowedRoles={["FARMER"]}>
-                <Schedule />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/saved-schedules"
-            element={
-              <ProtectedRoute allowedRoles={["FARMER"]}>
-                <SavedSchedules />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/sell-markets"
-            element={
-              <ProtectedRoute allowedRoles={["FARMER"]}>
-                <SellMarkets />
-              </ProtectedRoute>
-            }
-          />
+            {/* Guest-only routes */}
+            <Route element={<GuestLayout />}>
+              <Route path="/about" element={<AboutUs />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/vendor-register" element={<VendorRegister />} />
+              <Route path="/buyer-register" element={<BuyerRegister />} />
+            </Route>
 
-          {/* Admin Routes */}
-          <Route
-            path="/admin-dashboard"
-            element={
-              <ProtectedRoute allowedRoles={["ADMIN"]}>
-                <AdminDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/approval"
-            element={
-              <ProtectedRoute allowedRoles={["ADMIN"]}>
-                <Approval />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/manage-crops"
-            element={
-              <ProtectedRoute allowedRoles={["ADMIN"]}>
-                <ManageCrop />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
+            {/* Admin Login */}
+            <Route path="/admin-login" element={<AdminPage />} />
+
+            {/* ✅ Farmer Routes */}
+            <Route
+              element={
+                <ProtectedRoute allowedRoles={["FARMER"]}>
+                  <FarmerLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/crop" element={<CropOverview />} />
+              <Route path="/crop/complete-profile" element={<CompleteProfile />} />
+              <Route path="/crop/selection" element={<CropSelection />} />
+              <Route path="/crop/medicines" element={<CropMedicines />} />
+              <Route path="/crop/:id" element={<CropDetails />} />
+
+              {/* ✅ Corrected Route for Schedule */}
+              <Route path="/schedule/:cropId" element={<Schedule />} />
+
+              <Route path="/saved-schedules" element={<SavedSchedules />} />
+              <Route path="/sell-markets" element={<SellMarkets />} />
+              <Route path="/seed-calculator" element={<SeedCalculator />} />
+
+            </Route>
+
+            {/* Vendor Routes */}
+            <Route
+              element={
+                <ProtectedRoute allowedRoles={["VENDOR"]}>
+                  <VendorLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/vendor-dashboard" element={<VendorDashboard />} />
+              <Route path="/vendor/add-product" element={<AddProductPage />} />
+              <Route
+                path="/vendor/add-product/:productType"
+                element={<AddProductForm />}
+              />
+              <Route path="/vendor/view-products" element={<MyProducts />} />
+              <Route path="/vendor/vendor-info" element={<VendorInfo />} />
+            </Route>
+
+            {/* ✅ Buyer Routes */}
+            <Route
+              element={
+                <ProtectedRoute allowedRoles={["BUYER"]}>
+                  <BuyerLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/buyer-dashboard" element={<BuyerDashboard />} />
+            </Route>
+
+            {/* Admin Routes */}
+            <Route
+              path="/admin-dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["ADMIN"]}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/approval"
+              element={
+                <ProtectedRoute allowedRoles={["ADMIN"]}>
+                  <Approval />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/manage-crops"
+              element={
+                <ProtectedRoute allowedRoles={["ADMIN"]}>
+                  <ManageCrop />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/product-types"
+              element={
+                <ProtectedRoute allowedRoles={["ADMIN"]}>
+                  <ProductTypeManager />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </div>
       </div>
-
-      <Footer />
     </div>
   );
 }

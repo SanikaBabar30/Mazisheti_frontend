@@ -71,7 +71,7 @@ const CompleteProfile = () => {
       });
 
       toast.success("Profile completed successfully!");
-      navigate("/crop/selection"); // ✅ corrected lowercase path
+      navigate("/crop/selection");
     } catch (err) {
       const msg = err.response?.data?.message || "Profile submission failed!";
       toast.error(msg);
@@ -81,30 +81,55 @@ const CompleteProfile = () => {
 
   const currentField = fields[step];
 
+  // ✅ Validation for each step
+  const isAadhaarStep = step === 0;
+  const isAddressStep = ["currentAddress", "farmAddress", "district"].includes(
+    currentField.name
+  );
+
+  const isAadhaarValid =
+    formData.aadhaar.trim().length === 12 && /^\d{12}$/.test(formData.aadhaar); // 12 digits only
+  const isTextValid =
+    isAddressStep && formData[currentField.name].trim().length > 0;
+
+  const disableNext =
+    (isAadhaarStep && !isAadhaarValid) ||
+    (isAddressStep && !isTextValid);
+
   return (
     <div className="max-w-xl mx-auto py-10 px-6 bg-gradient-to-r from-green-100 to-green-200 rounded-lg shadow-lg">
       <h1 className="text-3xl font-semibold text-emerald-800 mb-6 text-center">
         👤 Complete Farmer Profile
       </h1>
 
-      {/* Progress */}
+      {/* ✅ Progress Circle */}
       <div className="flex justify-center mb-6">
         <div className="relative w-24 h-24">
-          <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 36 36">
+          <svg
+            className="absolute top-0 left-0 w-full h-full transform -rotate-90"
+            viewBox="0 0 36 36"
+          >
+            {/* Background */}
             <path
               className="text-gray-300"
-              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+              d="M18 2.0845
+                 a 15.9155 15.9155 0 0 1 0 31.831
+                 a 15.9155 15.9155 0 0 1 0 -31.831"
               fill="none"
               stroke="currentColor"
               strokeWidth="3"
             />
+            {/* Progress */}
             <path
-              className="text-emerald-600"
-              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831"
+              className="text-emerald-600 transition-all duration-500 ease-out"
+              d="M18 2.0845
+                 a 15.9155 15.9155 0 0 1 0 31.831
+                 a 15.9155 15.9155 0 0 1 0 -31.831"
               fill="none"
               stroke="currentColor"
               strokeWidth="3"
-              strokeDasharray={`${progress}, 100`}
+              strokeDasharray="100, 100"
+              strokeDashoffset={100 - progress}
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-gray-800">
@@ -113,6 +138,7 @@ const CompleteProfile = () => {
         </div>
       </div>
 
+      {/* Form */}
       <form onSubmit={handleSubmit} className="bg-white shadow-lg rounded-lg p-6">
         <div className="space-y-6">
           <div>
@@ -188,7 +214,8 @@ const CompleteProfile = () => {
             <button
               type="button"
               onClick={handleNext}
-              className="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+              disabled={disableNext}
+              className="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:bg-gray-400"
             >
               Next
             </button>
@@ -200,7 +227,9 @@ const CompleteProfile = () => {
       {showTermsModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
           <div className="bg-white rounded-lg w-full max-w-lg p-8 max-h-[80vh] overflow-y-auto shadow-xl">
-            <h2 className="text-2xl font-bold text-emerald-700 mb-4">Terms and Conditions</h2>
+            <h2 className="text-2xl font-bold text-emerald-700 mb-4">
+              Terms and Conditions
+            </h2>
             <ul className="list-disc list-inside text-sm text-gray-700 space-y-2">
               <li>All the information provided is accurate and complete.</li>
               <li>Information may be shared with government authorities.</li>

@@ -27,14 +27,12 @@ function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validate password match
     if (form.password !== form.confirmPassword) {
       toast.error("Passwords do not match");
       return;
     }
 
     try {
-      // Adjusted payload to match the backend entity field names
       await axios.post("http://localhost:8082/auth/register", {
         fullName: form.fullName,
         mobileNumber: form.mobileNumber,
@@ -42,7 +40,6 @@ function Register() {
         password: form.password,
       });
 
-      // Successful registration message
       toast.success("Farmer registered successfully!");
       setForm({
         fullName: "",
@@ -52,7 +49,6 @@ function Register() {
         confirmPassword: "",
       });
     } catch (err) {
-      // Improved error handling with fallback for missing data
       const errorMessage = err.response?.data?.message || err.message || "Registration failed!";
       console.error("Registration error:", errorMessage);
       toast.error("Registration failed: " + errorMessage);
@@ -60,9 +56,9 @@ function Register() {
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-green-50 p-4">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold text-emerald-700 mb-6 text-center">
+    <div className="min-h-screen flex justify-center items-center bg-green-50 px-4 py-8">
+      <div className="bg-white w-full max-w-md p-6 sm:p-8 rounded-xl shadow-lg">
+        <h2 className="text-xl sm:text-2xl font-bold text-emerald-700 mb-6 text-center">
           Farmer Registration
         </h2>
 
@@ -120,7 +116,7 @@ function Register() {
                 value={form[name]}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm sm:text-base"
               />
             </div>
           ))}

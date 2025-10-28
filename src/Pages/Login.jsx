@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [error, setError] = useState("");
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
@@ -15,51 +15,57 @@ const Login = () => {
     setError("");
 
     try {
+      // ✅ Single login endpoint for Farmer, Vendor, Buyer
       const response = await axios.post("http://localhost:8082/auth/login", {
-        email: username,
+        email,
         password,
       });
 
       if (response.status === 200) {
         const userData = response.data;
 
-        // ✅ Store common values
-        localStorage.setItem("token", userData.token);
         localStorage.setItem("user", JSON.stringify(userData));
         localStorage.setItem("email", userData.email);
 
-        // ✅ Handle based on role
-        if (userData.role === "ADMIN") {
-          localStorage.removeItem("farmerId"); // admins don’t need farmerId
-          alert("Admin Login Successful!");
-          navigate("/admin-dashboard");
-        } else if (userData.role === "FARMER") {
-          // ✅ Store farmerId safely
-          if (userData.farmerId !== undefined && userData.farmerId !== null) {
-            localStorage.setItem("farmerId", userData.farmerId);
-          }
-          alert("Farmer Login Successful!");
-          navigate("/crop/complete-profile");
-        } else {
-          setError("Unauthorized role. Access denied.");
+        // Handle roles
+        switch (userData.role) {
+          case "ADMIN":
+            alert("Admin Login Successful!");
+            navigate("/admin-dashboard");
+            break;
+          case "FARMER":
+            if (userData.farmerId) localStorage.setItem("farmerId", userData.farmerId);
+            alert("Farmer Login Successful!");
+            navigate("/crop/complete-profile");
+            break;
+          case "VENDOR":
+            if (userData.vendorId) localStorage.setItem("vendorId", userData.vendorId);
+            alert("Vendor Login Successful!");
+            navigate("/vendor-dashboard");
+            break;
+          case "BUYER":
+            if (userData.buyerId) localStorage.setItem("buyerId", userData.buyerId);
+            alert("Buyer Login Successful!");
+            navigate("/buyer-dashboard");
+            break;
+          default:
+            setError("Unauthorized role. Access denied.");
         }
       }
-    } catch (error) {
+    } catch (err) {
       const message =
-        typeof error.response?.data === "string"
-          ? error.response.data
-          : "Invalid username or password.";
+        err.response?.data?.error || "Invalid email or password.";
       setError(message);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-emerald-50 p-4">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
-        <div className="flex justify-center text-emerald-700 text-5xl mb-6">
+    <div className="flex items-center justify-center min-h-screen bg-emerald-50 px-4 sm:px-6">
+      <div className="bg-white p-6 sm:p-8 rounded-xl shadow-md w-full max-w-sm sm:max-w-md animate-fade-in">
+        <div className="flex justify-center text-emerald-700 text-5xl mb-4 sm:mb-6">
           <FontAwesomeIcon icon={faUserCircle} />
         </div>
-        <h2 className="text-2xl font-bold text-center text-emerald-700 mb-4">
+        <h2 className="text-xl sm:text-2xl font-bold text-center text-emerald-700 mb-4">
           Login
         </h2>
 
@@ -72,18 +78,18 @@ const Login = () => {
         <form onSubmit={handleLogin}>
           <div className="mb-4">
             <label
-              htmlFor="username"
+              htmlFor="email"
               className="block text-sm font-medium text-emerald-700 mb-1"
             >
               Email
             </label>
             <input
-              type="text"
-              id="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              type="email"
+              id="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border rounded-md border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              className="w-full px-3 py-2 border rounded-md border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm sm:text-base"
             />
           </div>
 
@@ -100,13 +106,13 @@ const Login = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2 border rounded-md border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              className="w-full px-3 py-2 border rounded-md border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm sm:text-base"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 px-4 rounded-lg transition duration-300"
+            className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 text-sm sm:text-base"
           >
             Login
           </button>
@@ -115,7 +121,7 @@ const Login = () => {
         <p className="mt-4 text-sm text-center text-gray-600">
           Don't have an account?{" "}
           <a
-            href="/register"
+            href="/buyer-register"
             className="text-emerald-700 font-semibold hover:text-emerald-800"
           >
             Register
